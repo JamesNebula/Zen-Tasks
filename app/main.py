@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from .routes import router
 
 app = FastAPI()
 
@@ -9,3 +10,5 @@ def read_root():
 @app.get('/health')
 def health_check():
     return {"healthy": True}
+
+app.include_router(router, prefix="/api/v1")
