@@ -11,11 +11,11 @@ templates = Jinja2Templates(directory="app/templates")
 
 @app.get("/")
 def read_root(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request}) # type: ignore
+    return templates.TemplateResponse(request=request, name="index.html") 
 
 @app.get("/dashboard")
 def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="dashboard.html") 
 
 @app.get('/health')
 def health_check():
