@@ -4,6 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+
 from dotenv import load_dotenv
 import os
 
@@ -60,21 +61,26 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in 'online' mode.
+    """Run migrations in 'online' mode."""
 
-    In this scenario we need to create an Engine
-    and associate a connection with the context.
-
-    """
+    # Get the database URL from environment
+    connectable = os.getenv("DATABASE_URL")
+    
+    if not connectable:
+        raise ValueError("DATABASE_URL environment variable not set")
+    
+    # Create engine directly from the URL
     connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
+        {"sqlalchemy.url": connectable},  # Pass URL directly
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            compare_type=True,  # Helps detect column type changes
         )
 
         with context.begin_transaction():
