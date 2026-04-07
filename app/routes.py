@@ -26,7 +26,7 @@ def create_item(
 ):
     # create Pydantic model from form data
     item = schemas.ItemCreate(title=title, description=description)
-    
+
     # Convert pydantic schema to SQLalchemy model
     db_item = models.Item(**item.model_dump(), owner_id=1)
     db.add(db_item)
@@ -35,7 +35,11 @@ def create_item(
 
     # If request comes from HTMX, return a HTML fragment
     if hx_request:
-        return templates.TemplateResponse(request=request, name="item_row.html")
+        return templates.TemplateResponse(
+            request=request, 
+            name="item_row.html",
+            context={"item": db_item}
+            )
     
     return db_item
 
