@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Request, Form
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from . import schemas, models, database
@@ -19,10 +19,14 @@ def get_db():
 @router.post("/items/", response_model=schemas.Item)
 def create_item(
     request: Request,
-    item: schemas.ItemCreate,
+    title: str = Form(...),
+    description: Optional[str] = Form(None),
     db: Session = Depends(get_db),
     hx_request: Optional[str] = Header(None)
 ):
+    # create Pydantic model from form data
+    item = schemas.ItemCreate(title=title, description=description)
+    
     # Convert pydantic schema to SQLalchemy model
     db_item = models.Item(**item.model_dump(), owner_id=1)
     db.add(db_item)
