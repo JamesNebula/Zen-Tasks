@@ -20,6 +20,10 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     items = db.query(models.Item).all()
     return templates.TemplateResponse(request=request, name="dashboard.html") 
 
+@app.get("/login")
+def login_page(request: Request):
+    return templates.TemplateResponse(request=request, name="login.html")
+
 @app.get('/health')
 def health_check():
     return {"healthy": True}
