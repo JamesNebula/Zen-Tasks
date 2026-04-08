@@ -62,25 +62,27 @@ def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
 @router.post("/items/", response_model=schemas.Item)
 def create_item(
     request: Request,
-    item: schemas.ItemCreate,
+    title: str = Form(...),
+    description: Optional[str] = Form(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     hx_request: Optional[str] = Header(None)
 ):
-    
+    # Create Pydantic model from form data
+    item = schemas.ItemCreate(title=title, description=description)
+
     db_item = models.Item(**item.model_dump(), owner_id=current_user.id)
     db.add(db_item)
     db.commit()
     db.refresh(db_item)
 
-    # If request comes from HTMX, return a HTML fragment
     if hx_request:
         return templates.TemplateResponse(
-            request=request, 
+            request=request,
             name="item_row.html",
             context={"item": db_item}
-            )
-    
+        )
+
     return db_item
 
 @router.get("/items/", response_model=list[schemas.Item])
