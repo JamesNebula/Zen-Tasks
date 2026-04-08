@@ -35,5 +35,37 @@
             &copy; 2024 Zen. Built with FastAPI & HTMX.
         </div>
     </footer>
+
+    <script>
+    // Auth State Management
+    function getAuthHeader() {
+        const token = localStorage.getItem('access_token');
+        return token ? { "Authorization": `Bearer ${token}` } : {};
+    }
+
+    // Configure HTMX to include Auth Header on every request
+    document.body.addEventListener('htmx:configRequest', (event) => {
+        Object.assign(event.detail.headers, getAuthHeader());
+    });
+
+    // Handle 401 Unauthorized (Redirect to Login)
+    document.body.addEventListener('htmx:responseError', (event) => {
+        if (event.detail.xhr.status === 401) {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login';
+        }
+    });
+
+    // Check Auth on Page Load (For Protected Routes)
+    function checkAuth() {
+        const token = localStorage.getItem('access_token');
+        if (!token && !window.location.pathname.includes('/login')) {
+            window.location.href = '/login';
+        }
+    }
+
+    // Run check on load
+    document.addEventListener('DOMContentLoaded', checkAuth);
+</script>
 </body>
 </html>
